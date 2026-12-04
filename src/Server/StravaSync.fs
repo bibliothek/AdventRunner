@@ -19,7 +19,7 @@ let private getDecemberTimestamps (period: int) =
     let ending =
         DateTimeOffset(period + 1, 1, 2, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds()
 
-    (beginning, ending)
+    beginning, ending
 
 let private getActivities owner (period: int64 * int64) logger =
     task {
@@ -45,7 +45,7 @@ let private getTotalDistanceFromActivities (activities: StravaClient.Activity[])
     |> Array.filter (fun el ->
         acceptedSportTypes |> List.contains el.sport_type
         && (el.start_date_local |> DateTime.Parse).Month = 12)
-    |> Array.map (_.distance)
+    |> Array.map _.distance
     |> Array.sum
 
 let private getTotalDistance owner (period: int) logger =
@@ -58,12 +58,12 @@ let private getTotalDistance owner (period: int) logger =
             if activities.IsSome then
                 return Some(getTotalDistanceFromActivities activities.Value)
             else
-                return Some(0.0)
+                return Some 0.0
         }
     else
-        Task.FromResult(Some(0.0))
+        Task.FromResult(Some 0.0)
 
-let private syncVerifiedDistance (storage: UserDataStorage, (logger: ILogger), (owner: Owner), period) =
+let private syncVerifiedDistance (storage: UserDataStorage, logger: ILogger, owner: Owner, period) =
     task {
         try
             logger.LogInformation $"Getting distance data for user {owner.name} and period {period}"
@@ -74,7 +74,7 @@ let private syncVerifiedDistance (storage: UserDataStorage, (logger: ILogger), (
             if userData.calendars[period].verifiedDistance <> totalDistance then
                 logger.LogInformation $"Updating distance data for user {owner.name} and period {period}"
 
-                let calendars =
+                let newCalendars =
                     userData.calendars.Change(
                         period,
                         (fun el ->
@@ -83,7 +83,7 @@ let private syncVerifiedDistance (storage: UserDataStorage, (logger: ILogger), (
                                     verifiedDistance = totalDistance })
                     )
 
-                storage.UpdateUserData { userData with calendars = calendars } |> ignore
+                storage.UpdateUserData { userData with calendars = newCalendars } |> ignore
                 logger.LogInformation $"Successfully updated distance data for user {owner.name} and period {period}"
 
             logger.LogInformation $"Finished getting distance data for user {owner.name} and period {period}"
@@ -100,7 +100,7 @@ let sync owner periodSelector (storage: UserDataStorage) (logger: ILogger) =
             | All -> userData.calendars.Keys
             | Period p -> [| p |]
 
-        logger.LogInformation $"Syncing user data for user {userData.owner.name} and period {periodSelector}"
+        logger.LogInformation $"Syncing user data for user {owner.name} and period {periodSelector}"
 
         periods
         |> Seq.iter (fun period ->
