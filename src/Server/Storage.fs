@@ -43,10 +43,6 @@ let private uploadData containerName id data =
 let private dataExists containerName id =
     isValidId id && File.Exists(getPath containerName id)
 
-let private delete containerName id =
-    if dataExists containerName id then
-        File.Delete(getPath containerName id)
-
 let private getData<'T> containerName id =
     let path = getPath containerName id
     let serializedData = File.ReadAllText path

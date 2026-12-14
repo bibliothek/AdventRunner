@@ -10,9 +10,8 @@ type CalendarDoor =
       state: DoorState }
 
 type Owner = { name: string }
-type SharedLinkId = string
 
-type Settings = { distanceFactor: double; sharedLinkId: SharedLinkId option }
+type Settings = { distanceFactor: double; }
 
 type Calendar =
     { settings: Settings
@@ -36,7 +35,7 @@ type UserData =
 
 
 module Settings =
-    let init factor = { distanceFactor = factor; sharedLinkId = None}
+    let init factor = { distanceFactor = factor; }
 
     let initDefault = init 1.0
 
