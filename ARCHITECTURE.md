@@ -52,8 +52,7 @@ AdventRunner/
 - **CalendarDoor**: Represents one day's challenge (day, distance, state)
 - **Calendar**: Collection of doors + settings + verified distance from Strava
 - **UserData**: Complete user profile with multiple calendars (by year), display preferences
-- **SharedLink**: Shareable calendar links with owner and period info
-- **Settings**: User configuration (distance factor multiplier, shared link ID)
+- **Settings**: User configuration (distance factor multiplier)
 
 ### Key Concepts
 - **Period**: Year-based calendar periods (2024, 2025, etc.)
@@ -66,20 +65,15 @@ AdventRunner/
 - Configures Saturn application on port 8085
 - Sets up dependency injection for storage services and sync queue
 - Configures JWT authentication middleware
-- Routes to three main endpoint modules
+- Routes to two main endpoint modules
 
 ### Storage Layer (Storage.fs)
-**File-based JSON persistence with two storage types:**
+**File-based JSON persistence:**
 
 #### UserDataStorage
 - Container: "users"
 - Key: owner.name
 - Operations: GetUserData, UserExists, UpdateUserData, AddNewUser
-
-#### SharedLinksStorage
-- Container: "shared-links"
-- Key: sharedLink.id
-- Operations: UpsertSharedLink, LinkExists, GetSharedLink, DeleteSharedLink
 
 **Storage Location**: Configurable via `AR_Storage_Path` environment variable (default: ".data")
 
@@ -89,18 +83,11 @@ AdventRunner/
 **Routes**: `/api/calendars` (GET, PUT, POST)
 - **GET**: Retrieves user calendar, handles migration between versions/periods
 - **PUT**: Updates user calendar data
-- **POST**: Resets calendar (deletes associated shared links)
+- **POST**: Resets calendar
 - **Migration Logic**:
   - Version migration from pre-2.0 to 2.0
   - Auto-creates new calendar for new year periods
   - Preserves settings from previous period
-
-#### SharedLinkEndpoints.fs
-**Routes**: `/api/sharedCalendars/:id` (GET, DELETE), `/api/sharedCalendars` (POST)
-- **GET**: Public endpoint - retrieves calendar via shared link ID
-- **POST**: Creates shareable link (authenticated)
-- **DELETE**: Removes shared link (authenticated)
-- Uses GUID-based short IDs for sharing
 
 #### WebhookEndpoints.fs
 **Routes**: `/api/webhooks/strava` (GET, POST)
@@ -281,25 +268,16 @@ InstallClient => Bundle
    - Calculates total distance
    - Updates UserData if changed
 
-### Shared Link Flow
-1. User creates shared link (POST `/api/sharedCalendars`)
-2. System generates GUID-based short ID
-3. Creates SharedLink record (owner, period, id)
-4. Updates UserData calendar settings with sharedLinkId
-5. Anyone with link ID can GET `/api/sharedCalendars/:id`
-6. Returns displayName, calendar, period (no authentication required)
-
 ## Security Considerations
 
 ### Authentication
 - JWT Bearer tokens from Auth0
 - NameIdentifier claim used as user ID
-- Public endpoints: Shared link retrieval
-- Protected endpoints: All calendar mutations, shared link creation/deletion
+- Public endpoints: Strava webhook
+- Protected endpoints: All calendar endpoints
 
 ### Authorization
 - User isolation via owner.name from JWT claims
-- Shared links: Read-only, no mutation allowed
 - Webhook: Accepts all Strava events (validation via hub.challenge)
 
 ### Storage
