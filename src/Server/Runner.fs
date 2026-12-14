@@ -10,15 +10,18 @@ open Server.Auth.TokenAuthenticationExtensions
 open Server.Storage
 open Server.MsgProcessor
 
+let userDataStorage = UserDataStorage()
+let sharedLinksStorage = SharedLinksStorage()
+
 let serviceConfig (serviceCollection: IServiceCollection) =
     let jsonSerializer: Json.ISerializer =
         NewtonsoftJson.Serializer(JsonSerializerSettings())
 
     serviceCollection
-        .AddSingleton<UserDataStorage>(fun provider -> UserDataStorage())
-        .AddSingleton<SharedLinksStorage>(fun provider -> SharedLinksStorage())
-        .AddSingleton<SyncQueue>(fun provider -> (provider.GetRequiredService<UserDataStorage>(), provider.GetService<ILogger<SyncQueue>>()) |> SyncQueue)
-        .AddSingleton<Json.ISerializer>(fun provider -> jsonSerializer)
+        .AddSingleton(userDataStorage)
+        .AddSingleton(sharedLinksStorage)
+        .AddSingleton(jsonSerializer)
+        .AddSingleton<SyncQueue>(fun provider -> (userDataStorage, provider.GetService<ILogger<SyncQueue>>()) |> SyncQueue)
 
 let webApp =
     choose
