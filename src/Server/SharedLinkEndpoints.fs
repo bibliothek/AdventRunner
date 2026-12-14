@@ -1,4 +1,4 @@
-﻿module Server.SharedLinkEndpoints
+module Server.SharedLinkEndpoints
 
 open System
 open Microsoft.AspNetCore.Http
@@ -39,18 +39,28 @@ let deleteHandler (id: string) next (ctx: HttpContext) =
     let userDataStorage = ctx.GetService<UserDataStorage>()
     let owner = getUser ctx
 
-    let sharedLink = linkStorage.GetSharedLink id
-    let userData = userDataStorage.GetUserData owner
+    match linkStorage.LinkExists id with
+    | false ->
+        ctx.SetStatusCode 404
+        next ctx
+    | true ->
+        let sharedLink = linkStorage.GetSharedLink id
 
-    let updatedUserData =
-        getUpdatedSharedLinkInUserData userData None sharedLink.period
+        if sharedLink.owner <> owner then
+            ctx.SetStatusCode 403
+            next ctx
+        else
+            let userData = userDataStorage.GetUserData owner
 
-    userDataStorage.UpdateUserData updatedUserData
-    |> ignore
+            let updatedUserData =
+                getUpdatedSharedLinkInUserData userData None sharedLink.period
 
-    linkStorage.DeleteSharedLink id |> ignore
-    ctx.SetStatusCode 204
-    next ctx
+            userDataStorage.UpdateUserData updatedUserData
+            |> ignore
+
+            linkStorage.DeleteSharedLink id |> ignore
+            ctx.SetStatusCode 204
+            next ctx
 
 let postHandler next (ctx: HttpContext) =
     task {
@@ -59,7 +69,7 @@ let postHandler next (ctx: HttpContext) =
         let owner = getUser ctx
 
         let! sharedLinkPostRequest = ctx.BindJsonAsync<Shared.SharedLinkPostRequest>()
-        let sharedLinkId = (Guid.NewGuid() |> ShortGuid.fromGuid)
+        let sharedLinkId = Guid.NewGuid() |> ShortGuid.fromGuid
 
         let sharedLink =
             { id = sharedLinkId

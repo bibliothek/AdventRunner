@@ -76,7 +76,9 @@ let postHandler next (ctx: HttpContext) =
         |> List.map (fun x -> (x |> snd).settings.sharedLinkId)
         |> List.choose id
 
-    sharedLinks |> List.iter (fun x -> linkStorage.DeleteSharedLink x |> ignore)
+    sharedLinks
+    |> List.filter (fun x -> linkStorage.LinkExists x && (linkStorage.GetSharedLink x).owner = owner)
+    |> List.iter (fun x -> linkStorage.DeleteSharedLink x |> ignore)
 
     let cal = Calendar.initUserData owner Settings.initDefault
 

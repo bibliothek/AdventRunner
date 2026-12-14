@@ -1,5 +1,6 @@
-﻿module Server.Storage
+module Server.Storage
 
+open System
 open System.IO
 open Newtonsoft.Json
 open Shared
@@ -9,15 +10,30 @@ let private getStoragePath () =
     |> Option.ofObj
     |> Option.defaultValue ".data"
 
+let private toFileName (id: string) = id.Replace('|', '-')
+
+let private isValidId (id: string) =
+    not (String.IsNullOrWhiteSpace id)
+    && not (id.Contains "..")
+    && id.IndexOfAny [| '/'; '\\'; '\000' |] < 0
+    && (toFileName id).IndexOfAny(Path.GetInvalidFileNameChars()) < 0
+
 let private getPath containerName (id: string) =
+    if not (isValidId id) then
+        raise (ArgumentException $"Invalid storage id: %s{id}")
+
     let storagePath = getStoragePath ()
-    let containerPath = Path.Combine(storagePath, containerName)
+    let containerPath = Path.GetFullPath(Path.Combine(storagePath, containerName))
 
     if not (Directory.Exists containerPath) then
         Directory.CreateDirectory containerPath |> ignore
 
-    let fileName = id.Replace('|', '-')
-    Path.Combine(containerPath, $"%s{fileName}.json")
+    let path = Path.GetFullPath(Path.Combine(containerPath, $"%s{toFileName id}.json"))
+
+    if Path.GetDirectoryName path <> containerPath then
+        raise (ArgumentException $"Invalid storage id: %s{id}")
+
+    path
 
 let private uploadData containerName id data =
     let path = getPath containerName id
@@ -25,12 +41,11 @@ let private uploadData containerName id data =
     File.WriteAllText(path, serializedData)
 
 let private dataExists containerName id =
-    let path = getPath containerName id
-    File.Exists path
+    isValidId id && File.Exists(getPath containerName id)
 
 let private delete containerName id =
-    let path = getPath containerName id
-    File.Delete path
+    if dataExists containerName id then
+        File.Delete(getPath containerName id)
 
 let private getData<'T> containerName id =
     let path = getPath containerName id
