@@ -19,7 +19,7 @@
             </button>
         </div>
         <div class="flex-none flex items-center gap-1" v-if="isAuthenticated">
-            <div class="dropdown dropdown-end" v-if="!isSharedCalendarView">
+            <div class="dropdown dropdown-end">
                 <label tabindex="0" class="btn btn-ghost btn-sm sm:btn-md normal-case font-semibold tnum">
                     {{ displayPeriod }}
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -52,7 +52,6 @@
 import { inject } from 'vue';
 import * as actionTypes from '../store/action-types';
 import { mapGetters } from "vuex";
-import { sharedCalendarRoute } from '../router/router'
 export default {
     data() {
         return {};
@@ -60,9 +59,6 @@ export default {
     computed: {
         ...mapGetters(['periods', 'displayPeriod', 'latestPeriod']
         ),
-        isSharedCalendarView() {
-            return this.$route.name === sharedCalendarRoute;
-        },
     },
     inject: ["Auth"],
     methods: {

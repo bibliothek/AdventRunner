@@ -69,7 +69,7 @@
                 </div>
             </div>
 
-            <div v-if="!isSharedCalendarView" id="share-btn" class="mt-4 flex flex-col sm:flex-row gap-2 sm:justify-center">
+            <div id="share-btn" class="mt-4 flex flex-col sm:flex-row gap-2 sm:justify-center">
                 <button v-if="isCompleted" class="btn btn-secondary w-full sm:w-auto" @click="showCelebration">
                     🎉 Celebrate
                 </button>
@@ -106,7 +106,6 @@ import { defineComponent } from "vue";
 import { Calendar, DoorStateCase } from "../models/calendar"
 import { getSome, isSome } from "../models/fsharp-helpers";
 import html2canvas from "html2canvas";
-import { sharedCalendarRoute } from "../router/router";
 import CompletionPopup from "./CompletionPopup.vue";
 import * as actionTypes from '../store/action-types';
 
@@ -179,9 +178,6 @@ export default defineComponent({
         missingVerifiedDistance() {
             return Math.max(getTotal(this.cal!) * this.cal!.settings.distanceFactor - this.verifiedDistance, 0);
         },
-        isSharedCalendarView() {
-            return this.$route.name === sharedCalendarRoute;
-        },
         totalDistance() {
             return getTotal(this.cal!) * this.cal!.settings.distanceFactor;
         },
@@ -195,14 +191,14 @@ export default defineComponent({
     },
     watch: {
         isCompleted(newValue) {
-            // Show popup once when completed, unless it's a shared calendar view
-            if (newValue && !this.hasShownCompletion && !this.isSharedCalendarView) {
+            // Show popup once when completed
+            if (newValue && !this.hasShownCompletion) {
                 this.showCompletionPopup = true;
             }
         }
     },
     mounted() {
-        if (!this.hasShownCompletion && !this.isSharedCalendarView && this.isCompleted) {
+        if (!this.hasShownCompletion && this.isCompleted) {
             this.showCompletionPopup = true;
         }
     },

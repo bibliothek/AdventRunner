@@ -37,23 +37,6 @@
                     <option value="0">Calendar</option>
                 </select>
             </div>
-            <div class="form-control">
-                <label class="label pt-0 cursor-pointer justify-start gap-4">
-                    <span class="text-xs font-semibold uppercase tracking-widest text-ink-400">Shareable link</span>
-                    <input type="checkbox" class="toggle toggle-primary" v-model="hasShareableLink" />
-                </label>
-                <div class="flex items-center gap-1 rounded-xl border border-ink-100 bg-white pl-3 pr-1 py-1"
-                    v-if="hasShareableLink">
-                    <a class="link link-hover text-ink-600 block truncate min-w-0 flex-1" :href="sharedLinkValue">{{
-                        sharedLinkValue }}</a>
-                    <div class="tooltip" :data-tip="copyToClipboardTooltip" v-on:mouseenter="resetClipboardTooltip">
-                        <button class="btn btn-ghost btn-sm" aria-label="Copy link" @click="copyLinkToClipboard">
-                            <font-awesome-icon icon="fas fa-copy" />
-                        </button>
-                    </div>
-                </div>
-                <p class="text-sm text-ink-400" v-else>Turn on to get a link others can use to view your calendar.</p>
-            </div>
         </div>
     </div>
 </template>
@@ -63,8 +46,6 @@ import * as actionTypes from '../store/action-types';
 import {
     defineComponent,
 } from "@vue/runtime-core";
-import { isSome } from "../models/fsharp-helpers";
-import { mapGetters } from 'vuex';
 import { DisplayType } from '../models/calendar';
 
 const inputDebounceInMs = 300;
@@ -79,7 +60,6 @@ export default defineComponent({
     name: "SettingsComponent",
     data() {
         return {
-            copyToClipboardTooltip: "Copy to clipboard",
             typingTimerValue: setTimeout(() => { }, 0),
             typingTimerIcon: setTimeout(() => { }, 0),
             displayNameIcon: DisplayNameIcon.None,
@@ -87,7 +67,6 @@ export default defineComponent({
         }
     },
     computed: {
-        ...mapGetters(['sharedLinkValue']),
         selectedFactor: {
             get() {
                 return this.$store.getters.displayCalendar.settings.distanceFactor;
@@ -120,28 +99,9 @@ export default defineComponent({
 
             }
         },
-        hasShareableLink: {
-            get() {
-                return !!this.$store.getters.displayCalendar.settings.sharedLinkId && isSome(this.$store.getters.displayCalendar.settings.sharedLinkId);
-            },
-            set(value: boolean) {
-                if (value) {
-                    this.$store.dispatch(actionTypes.ENABLE_SHARED_LINK);
-                } else {
-                    this.$store.dispatch(actionTypes.DISABLE_SHARED_LINK);
-                }
-            }
-        },
 
     },
     methods: {
-        async copyLinkToClipboard() {
-            await navigator.clipboard.writeText(this.sharedLinkValue);
-            this.copyToClipboardTooltip = "Copied!";
-        },
-        resetClipboardTooltip() {
-            this.copyToClipboardTooltip = "Copy to clipboard";
-        },
         displayNameKeyDown() {
             clearTimeout(this.typingTimerIcon);
             this.displayNameIcon = DisplayNameIcon.Processing;

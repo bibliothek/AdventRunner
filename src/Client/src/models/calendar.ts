@@ -23,9 +23,6 @@ export type UserData = {
     displayType: FEnum<DisplayType> | undefined;
 };
 
-export type SharedLinkPostRequest = { period: number };
-export type SharedLinkResponse = {calendar: Calendar; period: number; displayName: FOption<string>}
-
 export function emptyCalendar(): Calendar {
     return {
         version: "",
@@ -66,5 +63,4 @@ export type DoorStateCase = "Closed" | "Open" | "Done" | "Failed";
 
 export type Settings = {
     distanceFactor: number;
-    sharedLinkId?: FOption<string>;
 };

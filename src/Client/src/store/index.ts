@@ -5,13 +5,10 @@ import {ActionContext, createLogger, createStore} from "vuex";
 import {
     Calendar,
     DisplayType,
-    emptyCalendar,
     emptyUserData,
-    SharedLinkPostRequest,
-    SharedLinkResponse,
     UserData,
 } from "../models/calendar";
-import {FOption, getSome, isSome, None, Some} from "../models/fsharp-helpers";
+import {getSome, isSome, Some} from "../models/fsharp-helpers";
 import * as actionTypes from "./action-types";
 import * as mutationTypes from "./mutation-types.";
 
@@ -20,7 +17,6 @@ export interface State {
     displayPeriod: number;
     axiosConfig: any;
     loading: Boolean;
-    currentSharedCalendar: [string,FOption<SharedLinkResponse>];
 }
 
 const state: State = {
@@ -28,11 +24,6 @@ const state: State = {
     displayPeriod: 0,
     axiosConfig: null,
     loading: false,
-    currentSharedCalendar: ["",Some({
-        calendar: emptyCalendar(),
-        period: 0,
-        displayName: None<string>(),
-    })],
 };
 
 const mutations = {
@@ -76,17 +67,8 @@ const mutations = {
     [mutationTypes.SET_USER_DATA](state: State, userData: UserData) {
         state.userData = userData;
     },
-    [mutationTypes.REMOVE_SHARED_LINK](state: State, period: number) {
-        state.userData.calendars[period]!.settings.sharedLinkId = undefined;
-    },
     [mutationTypes.SET_LOADING](state: State, loading: Boolean) {
         state.loading = loading;
-    },
-    [mutationTypes.SET_CURRENT_SHARED_CALENDAR](
-        state: State,
-        payload: [string, FOption<SharedLinkResponse>]
-    ) {
-        state.currentSharedCalendar = payload;
     },
 };
 
@@ -182,53 +164,6 @@ const actions = {
     ) {
         context.commit(mutationTypes.SET_DISPLAY_PERIOD, period);
     },
-    async [actionTypes.ENABLE_SHARED_LINK](
-        context: ActionContext<State, State>
-    ) {
-        const response = await axios.post<
-            SharedLinkPostRequest,
-            { data: UserData }
-        >(
-            "/api/sharedCalendars",
-            { period: context.getters.displayPeriod },
-            context.state.axiosConfig
-        );
-        context.commit(mutationTypes.SET_USER_DATA, response.data);
-    },
-    async [actionTypes.DISABLE_SHARED_LINK](
-        context: ActionContext<State, State>
-    ) {
-        const linkId = context.getters.sharedLinkId.Fields[0];
-        const _ = await axios.delete(
-            "/api/sharedCalendars/" + linkId,
-            context.state.axiosConfig
-        );
-        context.commit(
-            mutationTypes.REMOVE_SHARED_LINK,
-            context.getters.displayPeriod
-        );
-    },
-    async [actionTypes.GET_SHARED_CALENDAR](
-        context: ActionContext<State, State>,
-        sharedLinkId: string
-    ) {
-        if(sharedLinkId === context.state.currentSharedCalendar[0]) {
-            return;
-        }
-        context.commit(mutationTypes.SET_LOADING, true);
-        const response = await axios.get<SharedLinkResponse>(
-            "/api/sharedCalendars/" + sharedLinkId
-        , {validateStatus: (status) => {return status === 200 || status === 404}});
-
-            const data = response.status === 200 ? Some(response.data) : None();
-            context.commit(
-                mutationTypes.SET_CURRENT_SHARED_CALENDAR,
-                [sharedLinkId,data]
-            );
-            context.commit(mutationTypes.SET_LOADING, false);
-
-
-    },
 };
 
 export const store = createStore({
@@ -262,16 +197,6 @@ export const store = createStore({
         },
         latestPeriod: (state: State) => {
             return state.userData.latestPeriod;
-        },
-        sharedLinkId: (state: State) => {
-            return state.userData.calendars[state.displayPeriod].settings
-                .sharedLinkId;
-        },
-        sharedLinkValue: (state: State) => {
-            const linkId =
-                state.userData.calendars[state.displayPeriod].settings
-                    .sharedLinkId?.Fields[0];
-            return `${window.location.protocol}//${window.location.host}/#/s/${linkId}`;
         },
     },
 });
