@@ -11,6 +11,8 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
 
     steps:
       - name: Check out the repo
@@ -24,8 +26,11 @@ jobs:
       - name: Build the Docker image
         run: docker build . --file Dockerfile --tag mthaller/adventrunner:${{ github.sha }}
       - name: Publish image
+        id: push
         run: |
           docker push mthaller/adventrunner:${{ github.sha }}
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' mthaller/adventrunner:${{ github.sha }})
+          echo "digest=${digest#*@}" >> "$GITHUB_OUTPUT"
         if: github.ref == 'refs/heads/master'
 
   deploy:
@@ -43,8 +48,10 @@ jobs:
       - name: Bump adventrunner tag in images.yml
         env:
           SHA: ${{ github.sha }}
+          DIGEST: ${{ needs.build.outputs.digest }}
         run: |
-          sed -i -E "s#^(\s*image: .*/adventrunner:).*#\1${SHA}#" images.yml
+          [[ "$DIGEST" == sha256:* ]] || { echo "no image digest from build job" >&2; exit 1; }
+          sed -i -E "s#^(\s*image: .*/adventrunner:).*#\1${SHA}@${DIGEST}#" images.yml
           if git diff --quiet; then
             echo "images.yml already at ${SHA}"
             exit 0
