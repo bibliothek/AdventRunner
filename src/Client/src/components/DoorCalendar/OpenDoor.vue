@@ -1,5 +1,5 @@
 <template>
-    <div class="door" :class="[isDone ? 'door-done' : 'door-open', { 'door-interactive': showButtonIndicator }]">
+    <div class="door door-interactive" :class="isDone ? 'door-done' : 'door-open'">
         <span class="door-panel door-frame" aria-hidden="true"></span>
         <!-- Below sm the tile is barely 60-80px, too tight for a corner badge
              next to a two-digit distance, so the day sits in the flow instead. -->
@@ -38,7 +38,6 @@ export default defineComponent({
         day: Number,
         distance: Number,
         isDone: Boolean,
-        showButtonIndicator: Boolean,
     },
 });
 

@@ -3,33 +3,29 @@
         <RunProgress :cal="cal" :year="year"></RunProgress>
 
         <div class="grid grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3 lg:gap-5">
-            <component
-                :is="readonly ? 'div' : 'button'"
+            <button
                 v-for="door in cal.doors"
                 :key="door.day"
-                :type="readonly ? undefined : 'button'"
+                type="button"
                 :aria-label="ariaLabelFor(door)"
                 class="block w-full appearance-none bg-transparent border-0 p-0 rounded-2xl md:rounded-3xl
-                       focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
-                :class="readonly ? 'cursor-default' : 'cursor-pointer'"
+                       focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/50 focus-visible:ring-offset-2 cursor-pointer"
                 @click="doorClicked(door)"
             >
                 <ClosedDoor
                     v-if="door.state.Case === 'Closed'"
                     :day="door.day"
-                    :showButtonIndicator="!readonly"
                 />
                 <OpenDoor
                     v-else
                     :day="door.day"
                     :isDone="door.state.Case === 'Done'"
                     :distance="distanceFor(door)"
-                    :showButtonIndicator="!readonly"
                 />
-            </component>
+            </button>
         </div>
 
-        <p v-if="!readonly" id="door-hint" class="mt-4 md:mt-6 text-center text-xs md:text-sm text-ink-400">
+        <p id="door-hint" class="mt-4 md:mt-6 text-center text-xs md:text-sm text-ink-400">
             Tap a door to open it, tap again once you've run the distance.
         </p>
     </div>
@@ -53,7 +49,6 @@ export default defineComponent({
     },
     props: {
         cal: { type: Object as () => Calendar, required: true },
-        readonly: { type: Boolean, required: true },
         year: { type: Number, required: true },
     },
     methods: {
@@ -73,9 +68,6 @@ export default defineComponent({
             }
         },
         doorClicked(door: Door) {
-            if (this.readonly) {
-                return;
-            }
             switch (door.state.Case) {
                 case "Closed":
                     this.$emit('markedOpen', door);

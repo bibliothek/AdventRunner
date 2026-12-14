@@ -90,7 +90,6 @@ export default defineComponent({
     props: {
         cal: { type: Object as () => Calendar, required: true },
         year: { type: Number, required: true },
-        readonly: { type: Boolean, required: true },
     },
     computed: {
         blankdays() {
@@ -108,9 +107,6 @@ export default defineComponent({
     },
     methods: {
         doorClicked(door: Door) {
-            if(this.readonly) {
-                return;
-            }
             if(door.state.Case == 'Open') {
                 this.$emit('markedDone', door);
                 return;
@@ -135,9 +131,8 @@ export default defineComponent({
 
                 }
             }
-            const cursor = this.readonly ? 'cursor-default' : 'cursor-pointer';
             const color = selectColor(door.state.Case);
-            return `${cursor} ${color}`;
+            return `cursor-pointer ${color}`;
         },
         getDayContentClasses(door: Door) {
             switch (door.state.Case) {
