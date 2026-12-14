@@ -11,7 +11,6 @@ open Server.Storage
 open Server.MsgProcessor
 
 let userDataStorage = UserDataStorage()
-let sharedLinksStorage = SharedLinksStorage()
 
 let serviceConfig (serviceCollection: IServiceCollection) =
     let jsonSerializer: Json.ISerializer =
@@ -19,14 +18,12 @@ let serviceConfig (serviceCollection: IServiceCollection) =
 
     serviceCollection
         .AddSingleton(userDataStorage)
-        .AddSingleton(sharedLinksStorage)
         .AddSingleton(jsonSerializer)
         .AddSingleton<SyncQueue>(fun provider -> (userDataStorage, provider.GetService<ILogger<SyncQueue>>()) |> SyncQueue)
 
 let webApp =
     choose
         [ WebhookEndpoints.handlers
-          SharedLinkEndpoints.handlers
           CalendarEndpoints.handlers ]
 
 

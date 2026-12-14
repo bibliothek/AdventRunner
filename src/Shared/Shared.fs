@@ -14,12 +14,6 @@ type SharedLinkId = string
 
 type Settings = { distanceFactor: double; sharedLinkId: SharedLinkId option }
 
-type SharedLink = {
-    id: SharedLinkId
-    owner: Owner
-    period: int
-}
-
 type Calendar =
     { settings: Settings
       doors: CalendarDoor list
@@ -40,13 +34,6 @@ type UserData =
        latestPeriod: int
     }
 
-
-type SharedLinkPostRequest = { period: int }
-type SharedLinkResponse = {
-    displayName: string option
-    calendar: Calendar
-    period: int
-}
 
 module Settings =
     let init factor = { distanceFactor = factor; sharedLinkId = None}

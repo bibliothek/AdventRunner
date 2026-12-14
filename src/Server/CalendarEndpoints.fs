@@ -1,4 +1,4 @@
-﻿module Server.CalendarEndpoints
+module Server.CalendarEndpoints
 
 open Microsoft.AspNetCore.Http
 open Giraffe
@@ -41,7 +41,7 @@ let getHandler next (ctx: HttpContext) =
     let storage = ctx.GetService<UserDataStorage>()
 
     let userData =
-        match (storage.UserExists owner) with
+        match storage.UserExists owner with
         | true ->
             let cal = storage.GetUserData owner
             migrate storage cal |> Option.defaultValue cal
@@ -67,18 +67,6 @@ let putHandler next (ctx: HttpContext) =
 let postHandler next (ctx: HttpContext) =
     let owner = getUser ctx
     let storage = ctx.GetService<UserDataStorage>()
-    let linkStorage = ctx.GetService<SharedLinksStorage>()
-    let oldCal = storage.GetUserData owner
-
-    let sharedLinks =
-        oldCal.calendars
-        |> Map.toList
-        |> List.map (fun x -> (x |> snd).settings.sharedLinkId)
-        |> List.choose id
-
-    sharedLinks
-    |> List.filter (fun x -> linkStorage.LinkExists x && (linkStorage.GetSharedLink x).owner = owner)
-    |> List.iter (fun x -> linkStorage.DeleteSharedLink x |> ignore)
 
     let cal = Calendar.initUserData owner Settings.initDefault
 

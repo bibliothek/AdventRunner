@@ -68,18 +68,3 @@ type UserDataStorage() =
     member __.AddNewUser userData =
         uploadData containerName (getId userData.owner) userData
         userData
-
-type SharedLinksStorage() =
-    let containerName = "shared-links"
-    let getId sharedLink = sharedLink.id
-
-    member __.UpsertSharedLink sharedLink =
-        uploadData containerName (getId sharedLink) sharedLink
-        sharedLink
-
-    member __.LinkExists sharedLinkId = dataExists containerName sharedLinkId
-
-    member __.GetSharedLink sharedLinkId =
-        getData<SharedLink> containerName sharedLinkId
-
-    member __.DeleteSharedLink sharedLinkId = delete containerName sharedLinkId
