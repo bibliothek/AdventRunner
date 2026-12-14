@@ -12,16 +12,7 @@ let private getStoragePath () =
 
 let private toFileName (id: string) = id.Replace('|', '-')
 
-let private isValidId (id: string) =
-    not (String.IsNullOrWhiteSpace id)
-    && not (id.Contains "..")
-    && id.IndexOfAny [| '/'; '\\'; '\000' |] < 0
-    && (toFileName id).IndexOfAny(Path.GetInvalidFileNameChars()) < 0
-
 let private getPath containerName (id: string) =
-    if not (isValidId id) then
-        raise (ArgumentException $"Invalid storage id: %s{id}")
-
     let storagePath = getStoragePath ()
     let containerPath = Path.GetFullPath(Path.Combine(storagePath, containerName))
 
@@ -41,7 +32,7 @@ let private uploadData containerName id data =
     File.WriteAllText(path, serializedData)
 
 let private dataExists containerName id =
-    isValidId id && File.Exists(getPath containerName id)
+    File.Exists(getPath containerName id)
 
 let private getData<'T> containerName id =
     let path = getPath containerName id
