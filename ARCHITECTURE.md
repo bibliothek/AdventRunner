@@ -90,7 +90,9 @@ AdventRunner/
   - Preserves settings from previous period
 
 #### WebhookEndpoints.fs
-**Routes**: `/api/webhooks/strava` (GET, POST)
+**Routes** (GET, POST):
+- `/api/webhooks/strava/{AR_Strava_WebhookSecretPath}`: secret path, use as Strava subscription `callback_url` (full URL: maximum length of 255 characters per Strava docs)
+
 - **GET**: Handles Strava webhook verification (hub.challenge)
 - **POST**: Receives Strava activity events
 - Filters for "activity" object type only
@@ -242,6 +244,7 @@ InstallClient => Bundle
 
 **Optional**:
 - `AR_Storage_Path`: Custom storage path (default: ".data")
+- `AR_Strava_WebhookSecretPath`: Secret path segment of the Strava webhook URL (default: "webhook"). Set to a long random value in production; the default is guessable. The full callback URL has a maximum length of 255 characters (Strava limit).
 
 ## Data Flow
 
@@ -278,8 +281,7 @@ InstallClient => Bundle
 
 ### Authorization
 - User isolation via owner.name from JWT claims
-- Webhook: Accepts all Strava events (validation via hub.challenge)
-
+- Webhook: Strava events are unsigned; the sender is authenticated only by knowing the secret URL path (`AR_Strava_WebhookSecretPath`)
 ### Storage
 - File-based (no built-in encryption)
 - User data keyed by Auth0 user ID
@@ -329,6 +331,7 @@ docker run -p 8085:8085 \
   -e AR_Auth0_ClientSecret=xxx \
   -e AR_Strava_ClientId=xxx \
   -e AR_Strava_ClientSecret=xxx \
+  -e AR_Strava_WebhookSecretPath=xxx \
   adventrunner
 ```
 
