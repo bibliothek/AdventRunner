@@ -15,4 +15,5 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 COPY --from=build /workspace/deploy /app
 WORKDIR /app
 EXPOSE 8085
+USER $APP_UID
 ENTRYPOINT [ "dotnet", "Server.dll" ]
