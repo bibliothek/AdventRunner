@@ -57,8 +57,6 @@ let postHandlerStrava next (ctx: HttpContext) : HttpFuncResult =
 let handlers: HttpFunc -> HttpContext -> HttpFuncResult =
     choose
         [
-            GET >=> route "/api/webhooks/strava" >=> getHandlerStrava
-            POST >=> route "/api/webhooks/strava" >=> postHandlerStrava
             GET >=> route $"/api/webhooks/strava/{webhookSecretPath}" >=> getHandlerStrava
             POST >=> route $"/api/webhooks/strava/{webhookSecretPath}" >=> postHandlerStrava
         ]
