@@ -5,6 +5,8 @@ storage: none
 nuget Flurl.Http
 nuget FSharp.Core ~> 10
 nuget Saturn ~> 0
+nuget Microsoft.AspNetCore.Authentication.JwtBearer ~> 10.0
+nuget Microsoft.Bcl.Cryptography ~> 10.0
 nuget Microsoft.IO.RecyclableMemoryStream ~> 2
 
 nuget Fake.Core.Target ~> 5
