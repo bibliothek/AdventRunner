@@ -10,11 +10,13 @@ let private getStoragePath () =
     |> Option.ofObj
     |> Option.defaultValue ".data"
 
+let private getContainerPath containerName =
+    Path.GetFullPath(Path.Combine(getStoragePath (), containerName))
+
 let private toFileName (id: string) = id.Replace('|', '-')
 
 let private getPath containerName (id: string) =
-    let storagePath = getStoragePath ()
-    let containerPath = Path.GetFullPath(Path.Combine(storagePath, containerName))
+    let containerPath = getContainerPath containerName
 
     if not (Directory.Exists containerPath) then
         Directory.CreateDirectory containerPath |> ignore
@@ -31,13 +33,39 @@ let private uploadData containerName id data =
     let serializedData = JsonConvert.SerializeObject data
     File.WriteAllText(path, serializedData)
 
-let private dataExists containerName id =
-    File.Exists(getPath containerName id)
+let private dataExists containerName id = File.Exists(getPath containerName id)
 
 let private getData<'T> containerName id =
     let path = getPath containerName id
     let serializedData = File.ReadAllText path
     JsonConvert.DeserializeObject<'T> serializedData
+
+let private listAllEntries containerName =
+    let containerPath = getContainerPath containerName
+
+    Directory.GetFiles containerPath
+    |> Array.map Path.GetFileNameWithoutExtension
+
+let private migrateV2toV3 (userData: UserData) =
+    let mapCalendar (cal: Calendar) =
+        { cal with
+            settings =
+                { cal.settings with
+                    distance =
+                        match cal.settings.distanceFactor with
+                        | 0.5 -> Half
+                        | 2.0 -> Double
+                        | _ -> Full
+                }
+        }
+
+    match userData.version with
+    | "2.0" ->
+        { userData with
+            version = "3.0"
+            calendars = userData.calendars |> Map.map (fun _ -> mapCalendar)
+        }
+    | _ -> userData
 
 type UserDataStorage() =
     let containerName = "users"
@@ -55,3 +83,11 @@ type UserDataStorage() =
     member __.AddNewUser userData =
         uploadData containerName (getId userData.owner) userData
         userData
+
+    member __.Migrate() =
+        listAllEntries containerName
+        |> Array.iter (fun name ->
+            getData<UserData> containerName name
+            |> migrateV2toV3
+            |> __.UpdateUserData
+            |> ignore )
