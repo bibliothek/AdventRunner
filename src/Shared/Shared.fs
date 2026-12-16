@@ -4,6 +4,8 @@ open System
 
 type DoorState = Closed | Open | Done | Failed
 
+type CalendarDistance = Half | Full | Double | HalfImperial | FullImperial
+
 type CalendarDoor =
     { day: int
       distance: double
@@ -11,7 +13,7 @@ type CalendarDoor =
 
 type Owner = { name: string }
 
-type Settings = { distanceFactor: double; }
+type Settings = { distanceFactor: double; distance: CalendarDistance }
 
 type Calendar =
     { settings: Settings
@@ -35,9 +37,7 @@ type UserData =
 
 
 module Settings =
-    let init factor = { distanceFactor = factor; }
-
-    let initDefault = init 1.0
+    let initDefault = { distanceFactor = 1.0 ; distance = Full }
 
 module Calendar =
     let private initDoors (settings: Settings) =
@@ -67,8 +67,8 @@ module Calendar =
     let initUserData owner settings: UserData =
         let period = currentPeriod()
         { owner = owner
-          version = "2.0"
-          calendars = Map [(period, (initCalendar settings))]
+          version = "3.0"
+          calendars = Map [(period, initCalendar settings)]
           latestPeriod = period
           displayName = None
           displayType = Door}
