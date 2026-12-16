@@ -43,29 +43,8 @@ let private getData<'T> containerName id =
 let private listAllEntries containerName =
     let containerPath = getContainerPath containerName
 
-    Directory.GetFiles containerPath
-    |> Array.map Path.GetFileNameWithoutExtension
+    Directory.GetFiles containerPath |> Array.map Path.GetFileNameWithoutExtension
 
-let private migrateV2toV3 (userData: UserData) =
-    let mapCalendar (cal: Calendar) =
-        { cal with
-            settings =
-                { cal.settings with
-                    distance =
-                        match cal.settings.distanceFactor with
-                        | 0.5 -> Half
-                        | 2.0 -> Double
-                        | _ -> Full
-                }
-        }
-
-    match userData.version with
-    | "2.0" ->
-        { userData with
-            version = "3.0"
-            calendars = userData.calendars |> Map.map (fun _ -> mapCalendar)
-        }
-    | _ -> userData
 
 type UserDataStorage() =
     let containerName = "users"
@@ -88,6 +67,5 @@ type UserDataStorage() =
         listAllEntries containerName
         |> Array.iter (fun name ->
             getData<UserData> containerName name
-            |> migrateV2toV3
-            |> __.UpdateUserData
-            |> ignore )
+            |> Migrations.migrateV2toV3
+            |> Option.iter (__.UpdateUserData >> ignore))
