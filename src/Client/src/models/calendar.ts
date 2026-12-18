@@ -26,7 +26,7 @@ export type UserData = {
 export function emptyCalendar(): Calendar {
     return {
         version: "",
-        settings: { distanceFactor: 1 },
+        settings: { distance: { Case: "Full" } },
         doors: [],
         owner: { name: "" },
         verifiedDistance: None<number>(),
@@ -61,6 +61,22 @@ export type DoorState = {
 
 export type DoorStateCase = "Closed" | "Open" | "Done" | "Failed";
 
+export type CalendarDistanceCase = "Half" | "Full" | "Double" | "HalfImperial" | "FullImperial";
+
 export type Settings = {
-    distanceFactor: number;
+    distance: { Case: CalendarDistanceCase };
 };
+
+const kmPerMile = 1.609344;
+
+const distanceFactors: Record<CalendarDistanceCase, number> = {
+    Half: 0.5,
+    Full: 1.0,
+    Double: 2.0,
+    HalfImperial: 0.5 * kmPerMile,
+    FullImperial: kmPerMile,
+};
+
+export function distanceFactor(settings: Settings): number {
+    return distanceFactors[settings.distance?.Case] ?? 1.0;
+}

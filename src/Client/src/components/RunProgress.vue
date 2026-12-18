@@ -103,7 +103,7 @@
 </style>
 <script lang="ts">
 import { defineComponent } from "vue";
-import { Calendar, DoorStateCase } from "../models/calendar"
+import { Calendar, DoorStateCase, distanceFactor } from "../models/calendar"
 import { getSome, isSome } from "../models/fsharp-helpers";
 import html2canvas from "html2canvas";
 import CompletionPopup from "./CompletionPopup.vue";
@@ -176,10 +176,10 @@ export default defineComponent({
             return undefined;
         },
         missingVerifiedDistance() {
-            return Math.max(getTotal(this.cal!) * this.cal!.settings.distanceFactor - this.verifiedDistance, 0);
+            return Math.max(getTotal(this.cal!) * distanceFactor(this.cal!.settings) - this.verifiedDistance, 0);
         },
         totalDistance() {
-            return getTotal(this.cal!) * this.cal!.settings.distanceFactor;
+            return getTotal(this.cal!) * distanceFactor(this.cal!.settings);
         },
         isCompleted() {
             return getByState(this.cal!, "Done") == getTotal(this.cal!)
@@ -204,14 +204,14 @@ export default defineComponent({
     },
     methods: {
         getKmByState(state: DoorStateCase) {
-            const distance = getByState(this.cal!, state) * this.cal!.settings.distanceFactor;
+            const distance = getByState(this.cal!, state) * distanceFactor(this.cal!.settings);
             return this.getDistanceText(distance);
         },
         getDistanceText(distance: number) {
             const n = Number.isInteger(distance) ? distance : distance.toFixed(1);
-            const totalDistance = getTotal(this.cal!) * this.cal!.settings.distanceFactor;
+            const totalDistance = getTotal(this.cal!) * distanceFactor(this.cal!.settings);
             if (distance > totalDistance) {
-                return `${totalDistance}+ km`
+                return `${Number.isInteger(totalDistance) ? totalDistance : totalDistance.toFixed(1)}+ km`
             }
             return `${n} km`
         },

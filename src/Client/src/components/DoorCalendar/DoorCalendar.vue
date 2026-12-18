@@ -37,7 +37,7 @@ import {defineComponent} from "vue";
 import ClosedDoor from "./ClosedDoor.vue";
 import OpenDoor from "./OpenDoor.vue";
 import RunProgress from "../RunProgress.vue"
-import {Calendar, Door} from "../../models/calendar";
+import {Calendar, Door, distanceFactor} from "../../models/calendar";
 
 export default defineComponent({
     name: "DoorCalendarComponent",
@@ -53,7 +53,7 @@ export default defineComponent({
     },
     methods: {
         distanceFor(door: Door) {
-            return Math.round(door.distance * this.cal.settings.distanceFactor * 10) / 10;
+            return Math.round(door.distance * distanceFactor(this.cal.settings) * 10) / 10;
         },
         ariaLabelFor(door: Door) {
             switch (door.state.Case) {
