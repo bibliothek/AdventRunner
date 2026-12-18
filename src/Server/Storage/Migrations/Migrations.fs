@@ -12,6 +12,7 @@ let migrateV2toV3 (userData: UserData) =
                         | 0.5 -> Half
                         | 2.0 -> Double
                         | _ -> Full
+                    distanceUnit = Km
                 }
         }
 

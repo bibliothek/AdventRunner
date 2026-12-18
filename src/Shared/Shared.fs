@@ -13,7 +13,9 @@ type CalendarDoor =
 
 type Owner = { name: string }
 
-type Settings = { distanceFactor: double; distance: CalendarDistance }
+type DistanceUnit = Km | Mi
+
+type Settings = { distanceFactor: double; distance: CalendarDistance ; distanceUnit : DistanceUnit }
 
 type Calendar =
     { settings: Settings
@@ -37,7 +39,7 @@ type UserData =
 
 
 module Settings =
-    let initDefault = { distanceFactor = 1.0 ; distance = Full }
+    let initDefault = { distanceFactor = 1.0 ; distance = Full ; distanceUnit = Km }
 
 module Calendar =
     let private initDoors () =
