@@ -40,7 +40,7 @@ module Settings =
     let initDefault = { distanceFactor = 1.0 ; distance = Full }
 
 module Calendar =
-    let private initDoors (settings: Settings) =
+    let private initDoors () =
         let days = seq { 1 .. 24 } |> Seq.toList
         let random = Random()
         let distances = days
@@ -50,7 +50,7 @@ module Calendar =
             days
             |> List.map (fun d ->
                 { day = d
-                  distance = distances.Item(d - 1) * settings.distanceFactor
+                  distance = distances.Item(d - 1)
                   state = Closed })
         doors
 
@@ -58,7 +58,7 @@ module Calendar =
         DateTime.UtcNow.Year
 
     let initCalendar settings: Calendar =
-        { doors = initDoors settings
+        { doors = initDoors ()
           settings = settings
           verifiedDistance = None
           hasSeenCompletionPopup = false
