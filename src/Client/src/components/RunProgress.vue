@@ -11,7 +11,7 @@
                         Distance run
                     </div>
                     <div class="text-2xl md:text-4xl font-bold text-ink-700 tnum leading-tight">
-                        {{ getKmByState("Done") }}
+                        {{ getDistanceByState("Done") }}
                         <span class="text-base md:text-xl font-medium text-ink-400">
                             of {{ getDistanceText(totalDistance) }}
                         </span>
@@ -26,17 +26,17 @@
                 <div
                     class="text-xs rounded-full overflow-hidden font-semibold text-center leading-7 md:leading-8 h-full flex flex-row bg-ink-100"
                 >
-                    <div :title="getKmByState('Done')" class="bg-primary text-primary-content myOverflow"
+                    <div :title="getDistanceByState('Done')" class="bg-primary text-primary-content myOverflow"
                          :style="doneWidth">
-                        <span>{{ getKmByState("Done") }}</span>
+                        <span>{{ getDistanceByState("Done") }}</span>
                     </div>
-                    <div :title="getKmByState('Open')" class="bg-warning text-neutral myOverflow"
+                    <div :title="getDistanceByState('Open')" class="bg-warning text-neutral myOverflow"
                          :style="openWidth">
-                        <span>{{ getKmByState("Open") }}</span>
+                        <span>{{ getDistanceByState("Open") }}</span>
                     </div>
-                    <div :title="getKmByState('Closed')" class="bg-neutral text-neutral-content myOverflow"
+                    <div :title="getDistanceByState('Closed')" class="bg-neutral text-neutral-content myOverflow"
                          :style="closedWidth">
-                        <span>{{ getKmByState("Closed") }}</span>
+                        <span>{{ getDistanceByState("Closed") }}</span>
                     </div>
                 </div>
             </div>
@@ -207,7 +207,7 @@ export default defineComponent({
         }
     },
     methods: {
-        getKmByState(state: DoorStateCase) {
+        getDistanceByState(state: DoorStateCase) {
             const distance = getByState(this.cal!, state) * displayFactor(this.cal!.settings);
             return this.getDistanceText(distance);
         },
