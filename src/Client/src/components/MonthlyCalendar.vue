@@ -39,7 +39,7 @@
                             class=" -mt-7 flex flex-col justify-center items-center text-center text-sm lg:text-2xl lg:font-light"
                             :class="getDayContentClasses(door)"
                             @click="doorClicked(door)">
-                            <div v-if="door.state.Case !== 'Closed'" class="mb-2 mt-4">{{ distanceFor(door) }} km</div>
+                            <div v-if="door.state.Case !== 'Closed'" class="mb-2 mt-4">{{ distanceFor(door) }} {{ unit }}</div>
 
                             <font-awesome-icon icon="fa-solid fa-check" v-if="door.state.Case === 'Done'" />
                             <font-awesome-icon icon="fa-solid fa-person-running" v-if="door.state.Case === 'Open'" />
@@ -70,7 +70,7 @@
 
 import {defineComponent} from "vue";
 import RunProgress from "./RunProgress.vue";
-import {Calendar, Door, DoorStateCase, distanceFactor} from "../models/calendar";
+import {Calendar, Door, DoorStateCase, displayFactor, unitLabel} from "../models/calendar";
 
 export default defineComponent({
     name: "MonthlyCalendarComponent",
@@ -90,6 +90,9 @@ export default defineComponent({
         year: { type: Number, required: true },
     },
     computed: {
+        unit(): string {
+            return unitLabel(this.cal.settings);
+        },
         blankdays() {
             let firstDayOfMonth = (new Date(this.year, 11)).getDay();
             const blankDaysArray = [];
@@ -105,7 +108,7 @@ export default defineComponent({
     },
     methods: {
         distanceFor(door: Door) {
-            return Math.round(door.distance * distanceFactor(this.cal.settings) * 10) / 10;
+            return Math.round(door.distance * displayFactor(this.cal.settings) * 10) / 10;
         },
         doorClicked(door: Door) {
             if(door.state.Case == 'Open') {

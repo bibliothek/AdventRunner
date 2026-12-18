@@ -87,6 +87,7 @@
         <CompletionPopup
             :show="showCompletionPopup"
             :totalDistance="totalDistance"
+            :unit="unit"
             :hasVerifiedDistance="hasVerifiedDistance"
             :verifiedDistance="verifiedDistanceOption"
             :takingScreenshot="takingScreenshot"
@@ -103,7 +104,7 @@
 </style>
 <script lang="ts">
 import { defineComponent } from "vue";
-import { Calendar, DoorStateCase, distanceFactor } from "../models/calendar"
+import { Calendar, DoorStateCase, displayFactor, kmToUnit, unitLabel } from "../models/calendar"
 import { getSome, isSome } from "../models/fsharp-helpers";
 import html2canvas from "html2canvas";
 import CompletionPopup from "./CompletionPopup.vue";
@@ -166,7 +167,7 @@ export default defineComponent({
         },
         verifiedDistance() {
             const distance = getSome(this.cal!.verifiedDistance!);
-            return (distance / 1000);
+            return kmToUnit(distance / 1000, this.cal!.settings);
         },
 
         verifiedDistanceOption() {
@@ -176,14 +177,17 @@ export default defineComponent({
             return undefined;
         },
         missingVerifiedDistance() {
-            return Math.max(getTotal(this.cal!) * distanceFactor(this.cal!.settings) - this.verifiedDistance, 0);
+            return Math.max(getTotal(this.cal!) * displayFactor(this.cal!.settings) - this.verifiedDistance, 0);
         },
         totalDistance() {
-            return getTotal(this.cal!) * distanceFactor(this.cal!.settings);
+            return getTotal(this.cal!) * displayFactor(this.cal!.settings);
         },
         isCompleted() {
             return getByState(this.cal!, "Done") == getTotal(this.cal!)
                 || this.hasVerifiedDistance && this.missingVerifiedDistance === 0;
+        },
+        unit() {
+            return unitLabel(this.cal!.settings);
         },
         hasShownCompletion() {
             return this.cal!.hasSeenCompletionPopup;
@@ -204,16 +208,16 @@ export default defineComponent({
     },
     methods: {
         getKmByState(state: DoorStateCase) {
-            const distance = getByState(this.cal!, state) * distanceFactor(this.cal!.settings);
+            const distance = getByState(this.cal!, state) * displayFactor(this.cal!.settings);
             return this.getDistanceText(distance);
         },
         getDistanceText(distance: number) {
             const n = Number.isInteger(distance) ? distance : distance.toFixed(1);
-            const totalDistance = getTotal(this.cal!) * distanceFactor(this.cal!.settings);
+            const totalDistance = getTotal(this.cal!) * displayFactor(this.cal!.settings);
             if (distance > totalDistance) {
-                return `${Number.isInteger(totalDistance) ? totalDistance : totalDistance.toFixed(1)}+ km`
+                return `${Number.isInteger(totalDistance) ? totalDistance : totalDistance.toFixed(1)}+ ${this.unit}`
             }
-            return `${n} km`
+            return `${n} ${this.unit}`
         },
         screenshot() {
             const element = document.getElementsByClassName('container')[0] as HTMLElement;

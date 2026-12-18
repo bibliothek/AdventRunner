@@ -24,7 +24,7 @@
 
         <div class="door-distance flex flex-col items-center justify-center
                     text-[clamp(1.375rem,7.5vw,1.75rem)] sm:text-3xl md:text-4xl">
-            {{ distance }}<span class="font-semibold text-[10px] tracking-wide sm:text-xs md:text-sm">km</span>
+            {{ distance }}<span class="font-semibold text-[10px] tracking-wide sm:text-xs md:text-sm">{{ unit }}</span>
         </div>
     </div>
 </template>
@@ -37,6 +37,7 @@ export default defineComponent({
     props: {
         day: Number,
         distance: Number,
+        unit: { type: String, default: "km" },
         isDone: Boolean,
     },
 });

@@ -30,6 +30,20 @@
                 </select>
             </div>
             <div class="form-control">
+                <label class="label pt-0" id="settings-unit">
+                    <span class="text-xs font-semibold uppercase tracking-widest text-ink-400">Unit</span>
+                </label>
+                <div class="flex gap-1 p-1 rounded-xl border border-ink-100 bg-white w-full max-w-xs" role="group"
+                    aria-labelledby="settings-unit">
+                    <button type="button" class="flex-1 rounded-lg py-2 font-semibold transition-colors"
+                        :class="selectedUnit === 'Km' ? 'bg-primary text-primary-content' : 'text-ink-600 hover:bg-ink-50'"
+                        :aria-pressed="selectedUnit === 'Km'" @click="selectedUnit = 'Km'">km</button>
+                    <button type="button" class="flex-1 rounded-lg py-2 font-semibold transition-colors"
+                        :class="selectedUnit === 'Mi' ? 'bg-primary text-primary-content' : 'text-ink-600 hover:bg-ink-50'"
+                        :aria-pressed="selectedUnit === 'Mi'" @click="selectedUnit = 'Mi'">miles</button>
+                </div>
+            </div>
+            <div class="form-control">
                 <label class="label pt-0" for="settings-display-mode">
                     <span class="text-xs font-semibold uppercase tracking-widest text-ink-400">Display mode</span>
                 </label>
@@ -48,7 +62,7 @@ import * as actionTypes from '../store/action-types';
 import {
     defineComponent,
 } from "@vue/runtime-core";
-import { CalendarDistanceCase, DisplayType } from '../models/calendar';
+import { CalendarDistanceCase, DisplayType, DistanceUnitCase, distanceUnit } from '../models/calendar';
 
 const inputDebounceInMs = 300;
 
@@ -75,6 +89,14 @@ export default defineComponent({
             },
             set(value: CalendarDistanceCase) {
                 this.$store.dispatch(actionTypes.SET_DISTANCE, value)
+            }
+        },
+        selectedUnit: {
+            get(): DistanceUnitCase {
+                return distanceUnit(this.$store.getters.displayCalendar.settings);
+            },
+            set(value: DistanceUnitCase) {
+                this.$store.dispatch(actionTypes.SET_DISTANCE_UNIT, value)
             }
         },
         displayType: {
