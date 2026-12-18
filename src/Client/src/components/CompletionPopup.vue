@@ -191,6 +191,10 @@ export default defineComponent({
             type: Number,
             required: true
         },
+        unit: {
+            type: String,
+            default: "km"
+        },
         hasVerifiedDistance: {
             type: Boolean,
             default: false
@@ -212,7 +216,7 @@ export default defineComponent({
     setup(props) {
         const formatDistance = (distance: number) => {
             const n = Number.isInteger(distance) ? distance : distance.toFixed(1);
-            return `${n} km`;
+            return `${n} ${props.unit}`;
         };
 
         const celebrationMessage = computed<CelebrationMessage>(

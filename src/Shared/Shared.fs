@@ -4,6 +4,8 @@ open System
 
 type DoorState = Closed | Open | Done | Failed
 
+type CalendarDistance = Half | Full | Double | HalfImperial | FullImperial
+
 type CalendarDoor =
     { day: int
       distance: double
@@ -11,7 +13,9 @@ type CalendarDoor =
 
 type Owner = { name: string }
 
-type Settings = { distanceFactor: double; }
+type DistanceUnit = Km | Mi
+
+type Settings = { distanceFactor: double; distance: CalendarDistance ; distanceUnit : DistanceUnit }
 
 type Calendar =
     { settings: Settings
@@ -35,12 +39,10 @@ type UserData =
 
 
 module Settings =
-    let init factor = { distanceFactor = factor; }
-
-    let initDefault = init 1.0
+    let initDefault = { distanceFactor = 1.0 ; distance = Full ; distanceUnit = Km }
 
 module Calendar =
-    let private initDoors (settings: Settings) =
+    let private initDoors () =
         let days = seq { 1 .. 24 } |> Seq.toList
         let random = Random()
         let distances = days
@@ -50,7 +52,7 @@ module Calendar =
             days
             |> List.map (fun d ->
                 { day = d
-                  distance = distances.Item(d - 1) * settings.distanceFactor
+                  distance = distances.Item(d - 1)
                   state = Closed })
         doors
 
@@ -58,7 +60,7 @@ module Calendar =
         DateTime.UtcNow.Year
 
     let initCalendar settings: Calendar =
-        { doors = initDoors settings
+        { doors = initDoors ()
           settings = settings
           verifiedDistance = None
           hasSeenCompletionPopup = false
@@ -67,8 +69,8 @@ module Calendar =
     let initUserData owner settings: UserData =
         let period = currentPeriod()
         { owner = owner
-          version = "2.0"
-          calendars = Map [(period, (initCalendar settings))]
+          version = "3.0"
+          calendars = Map [(period, initCalendar settings)]
           latestPeriod = period
           displayName = None
           displayType = Door}

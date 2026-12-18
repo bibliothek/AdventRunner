@@ -11,7 +11,7 @@
                         Distance run
                     </div>
                     <div class="text-2xl md:text-4xl font-bold text-ink-700 tnum leading-tight">
-                        {{ getKmByState("Done") }}
+                        {{ getDistanceByState("Done") }}
                         <span class="text-base md:text-xl font-medium text-ink-400">
                             of {{ getDistanceText(totalDistance) }}
                         </span>
@@ -26,17 +26,17 @@
                 <div
                     class="text-xs rounded-full overflow-hidden font-semibold text-center leading-7 md:leading-8 h-full flex flex-row bg-ink-100"
                 >
-                    <div :title="getKmByState('Done')" class="bg-primary text-primary-content myOverflow"
+                    <div :title="getDistanceByState('Done')" class="bg-primary text-primary-content myOverflow"
                          :style="doneWidth">
-                        <span>{{ getKmByState("Done") }}</span>
+                        <span>{{ getDistanceByState("Done") }}</span>
                     </div>
-                    <div :title="getKmByState('Open')" class="bg-warning text-neutral myOverflow"
+                    <div :title="getDistanceByState('Open')" class="bg-warning text-neutral myOverflow"
                          :style="openWidth">
-                        <span>{{ getKmByState("Open") }}</span>
+                        <span>{{ getDistanceByState("Open") }}</span>
                     </div>
-                    <div :title="getKmByState('Closed')" class="bg-neutral text-neutral-content myOverflow"
+                    <div :title="getDistanceByState('Closed')" class="bg-neutral text-neutral-content myOverflow"
                          :style="closedWidth">
-                        <span>{{ getKmByState("Closed") }}</span>
+                        <span>{{ getDistanceByState("Closed") }}</span>
                     </div>
                 </div>
             </div>
@@ -87,6 +87,7 @@
         <CompletionPopup
             :show="showCompletionPopup"
             :totalDistance="totalDistance"
+            :unit="unit"
             :hasVerifiedDistance="hasVerifiedDistance"
             :verifiedDistance="verifiedDistanceOption"
             :takingScreenshot="takingScreenshot"
@@ -103,7 +104,7 @@
 </style>
 <script lang="ts">
 import { defineComponent } from "vue";
-import { Calendar, DoorStateCase } from "../models/calendar"
+import { Calendar, DoorStateCase, displayFactor, kmToUnit, unitLabel } from "../models/calendar"
 import { getSome, isSome } from "../models/fsharp-helpers";
 import html2canvas from "html2canvas";
 import CompletionPopup from "./CompletionPopup.vue";
@@ -166,7 +167,7 @@ export default defineComponent({
         },
         verifiedDistance() {
             const distance = getSome(this.cal!.verifiedDistance!);
-            return (distance / 1000);
+            return kmToUnit(distance / 1000, this.cal!.settings);
         },
 
         verifiedDistanceOption() {
@@ -176,14 +177,17 @@ export default defineComponent({
             return undefined;
         },
         missingVerifiedDistance() {
-            return Math.max(getTotal(this.cal!) * this.cal!.settings.distanceFactor - this.verifiedDistance, 0);
+            return Math.max(getTotal(this.cal!) * displayFactor(this.cal!.settings) - this.verifiedDistance, 0);
         },
         totalDistance() {
-            return getTotal(this.cal!) * this.cal!.settings.distanceFactor;
+            return getTotal(this.cal!) * displayFactor(this.cal!.settings);
         },
         isCompleted() {
             return getByState(this.cal!, "Done") == getTotal(this.cal!)
                 || this.hasVerifiedDistance && this.missingVerifiedDistance === 0;
+        },
+        unit() {
+            return unitLabel(this.cal!.settings);
         },
         hasShownCompletion() {
             return this.cal!.hasSeenCompletionPopup;
@@ -203,17 +207,17 @@ export default defineComponent({
         }
     },
     methods: {
-        getKmByState(state: DoorStateCase) {
-            const distance = getByState(this.cal!, state) * this.cal!.settings.distanceFactor;
+        getDistanceByState(state: DoorStateCase) {
+            const distance = getByState(this.cal!, state) * displayFactor(this.cal!.settings);
             return this.getDistanceText(distance);
         },
         getDistanceText(distance: number) {
             const n = Number.isInteger(distance) ? distance : distance.toFixed(1);
-            const totalDistance = getTotal(this.cal!) * this.cal!.settings.distanceFactor;
+            const totalDistance = getTotal(this.cal!) * displayFactor(this.cal!.settings);
             if (distance > totalDistance) {
-                return `${totalDistance}+ km`
+                return `${Number.isInteger(totalDistance) ? totalDistance : totalDistance.toFixed(1)}+ ${this.unit}`
             }
-            return `${n} km`
+            return `${n} ${this.unit}`
         },
         screenshot() {
             const element = document.getElementsByClassName('container')[0] as HTMLElement;

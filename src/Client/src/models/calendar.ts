@@ -26,7 +26,7 @@ export type UserData = {
 export function emptyCalendar(): Calendar {
     return {
         version: "",
-        settings: { distanceFactor: 1 },
+        settings: { distance: { Case: "Full" }, distanceUnit: { Case: "Km" } },
         doors: [],
         owner: { name: "" },
         verifiedDistance: None<number>(),
@@ -61,6 +61,47 @@ export type DoorState = {
 
 export type DoorStateCase = "Closed" | "Open" | "Done" | "Failed";
 
+export type CalendarDistanceCase = "Half" | "Full" | "Double" | "HalfImperial" | "FullImperial";
+
+export type DistanceUnitCase = "Km" | "Mi";
+
 export type Settings = {
-    distanceFactor: number;
+    distance: { Case: CalendarDistanceCase };
+    distanceUnit: { Case: DistanceUnitCase };
 };
+
+const kmPerMile = 1.609344;
+
+const distanceFactors: Record<CalendarDistanceCase, number> = {
+    Half: 0.5,
+    Full: 1.0,
+    Double: 2.0,
+    HalfImperial: 0.5 * kmPerMile,
+    FullImperial: kmPerMile,
+};
+
+const kmPerUnit: Record<DistanceUnitCase, number> = {
+    Km: 1.0,
+    Mi: kmPerMile,
+};
+
+function distanceFactor(settings: Settings): number {
+    return distanceFactors[settings.distance?.Case] ?? 1.0;
+}
+
+export function distanceUnit(settings: Settings): DistanceUnitCase {
+    return settings.distanceUnit?.Case ?? "Km";
+}
+
+export function unitLabel(settings: Settings): string {
+    return distanceUnit(settings) === "Mi" ? "mi" : "km";
+}
+
+export function kmToUnit(km: number, settings: Settings): number {
+    return km / kmPerUnit[distanceUnit(settings)];
+}
+
+// Door distance multiplier, in the selected unit
+export function displayFactor(settings: Settings): number {
+    return kmToUnit(distanceFactor(settings), settings);
+}

@@ -10,11 +10,13 @@ let private getStoragePath () =
     |> Option.ofObj
     |> Option.defaultValue ".data"
 
+let private getContainerPath containerName =
+    Path.GetFullPath(Path.Combine(getStoragePath (), containerName))
+
 let private toFileName (id: string) = id.Replace('|', '-')
 
 let private getPath containerName (id: string) =
-    let storagePath = getStoragePath ()
-    let containerPath = Path.GetFullPath(Path.Combine(storagePath, containerName))
+    let containerPath = getContainerPath containerName
 
     if not (Directory.Exists containerPath) then
         Directory.CreateDirectory containerPath |> ignore
@@ -31,13 +33,18 @@ let private uploadData containerName id data =
     let serializedData = JsonConvert.SerializeObject data
     File.WriteAllText(path, serializedData)
 
-let private dataExists containerName id =
-    File.Exists(getPath containerName id)
+let private dataExists containerName id = File.Exists(getPath containerName id)
 
 let private getData<'T> containerName id =
     let path = getPath containerName id
     let serializedData = File.ReadAllText path
     JsonConvert.DeserializeObject<'T> serializedData
+
+let private listAllEntries containerName =
+    let containerPath = getContainerPath containerName
+
+    Directory.GetFiles containerPath |> Array.map Path.GetFileNameWithoutExtension
+
 
 type UserDataStorage() =
     let containerName = "users"
@@ -55,3 +62,10 @@ type UserDataStorage() =
     member __.AddNewUser userData =
         uploadData containerName (getId userData.owner) userData
         userData
+
+    member __.Migrate() =
+        listAllEntries containerName
+        |> Array.iter (fun name ->
+            getData<UserData> containerName name
+            |> Migrations.migrateV2toV3
+            |> Option.iter (__.UpdateUserData >> ignore))
