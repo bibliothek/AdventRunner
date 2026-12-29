@@ -21,6 +21,7 @@
                     :day="door.day"
                     :isDone="door.state.Case === 'Done'"
                     :distance="distanceFor(door)"
+                    :unit="unit"
                 />
             </button>
         </div>
@@ -37,7 +38,7 @@ import {defineComponent} from "vue";
 import ClosedDoor from "./ClosedDoor.vue";
 import OpenDoor from "./OpenDoor.vue";
 import RunProgress from "../RunProgress.vue"
-import {Calendar, Door} from "../../models/calendar";
+import {Calendar, Door, displayFactor, unitLabel} from "../../models/calendar";
 
 export default defineComponent({
     name: "DoorCalendarComponent",
@@ -51,18 +52,23 @@ export default defineComponent({
         cal: { type: Object as () => Calendar, required: true },
         year: { type: Number, required: true },
     },
+    computed: {
+        unit(): string {
+            return unitLabel(this.cal.settings);
+        },
+    },
     methods: {
         distanceFor(door: Door) {
-            return Math.round(door.distance * this.cal.settings.distanceFactor * 10) / 10;
+            return Math.round(door.distance * displayFactor(this.cal.settings) * 10) / 10;
         },
         ariaLabelFor(door: Door) {
             switch (door.state.Case) {
                 case "Closed":
                     return `Open door ${door.day}`;
                 case "Open":
-                    return `Door ${door.day}, ${this.distanceFor(door)} km to run. Mark as done`;
+                    return `Door ${door.day}, ${this.distanceFor(door)} ${this.unit} to run. Mark as done`;
                 case "Done":
-                    return `Door ${door.day}, ${this.distanceFor(door)} km done. Close again`;
+                    return `Door ${door.day}, ${this.distanceFor(door)} ${this.unit} done. Close again`;
                 default:
                     return `Door ${door.day}`;
             }

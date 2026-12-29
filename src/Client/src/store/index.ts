@@ -4,6 +4,8 @@ import {inject} from "vue";
 import {ActionContext, createLogger, createStore} from "vuex";
 import {
     Calendar,
+    CalendarDistanceCase,
+    DistanceUnitCase,
     DisplayType,
     emptyUserData,
     UserData,
@@ -48,9 +50,11 @@ const mutations = {
     [mutationTypes.SET_CALENDAR](state: State, calendar: Calendar) {
         state.userData.calendars[state.displayPeriod] = calendar;
     },
-    [mutationTypes.SET_SCALE_FACTOR](state: State, scaleFactor: number) {
-        state.userData.calendars[state.displayPeriod]!.settings.distanceFactor =
-            Number(scaleFactor);
+    [mutationTypes.SET_DISTANCE](state: State, distance: CalendarDistanceCase) {
+        state.userData.calendars[state.displayPeriod]!.settings.distance = { Case: distance };
+    },
+    [mutationTypes.SET_DISTANCE_UNIT](state: State, unit: DistanceUnitCase) {
+        state.userData.calendars[state.displayPeriod]!.settings.distanceUnit = { Case: unit };
     },
     [mutationTypes.SET_COMPLETION_SHOWN](state: State) {
         state.userData.calendars[state.displayPeriod]!.hasSeenCompletionPopup = true;
@@ -111,11 +115,18 @@ const actions = {
         context.commit(mutationTypes.SET_DISPLAY_NAME, displayName);
         await context.dispatch(actionTypes.SET_CALENDAR);
     },
-    async [actionTypes.SET_SCALE_FACTOR](
+    async [actionTypes.SET_DISTANCE](
         context: ActionContext<State, State>,
-        scaleFactor: number
+        distance: CalendarDistanceCase
     ) {
-        context.commit(mutationTypes.SET_SCALE_FACTOR, scaleFactor);
+        context.commit(mutationTypes.SET_DISTANCE, distance);
+        await context.dispatch(actionTypes.SET_CALENDAR);
+    },
+    async [actionTypes.SET_DISTANCE_UNIT](
+        context: ActionContext<State, State>,
+        unit: DistanceUnitCase
+    ) {
+        context.commit(mutationTypes.SET_DISTANCE_UNIT, unit);
         await context.dispatch(actionTypes.SET_CALENDAR);
     },
     async [actionTypes.SET_COMPLETION_SHOWN](

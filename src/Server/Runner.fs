@@ -38,4 +38,6 @@ let app =
         service_config serviceConfig
     }
 
+userDataStorage.Migrate ()
+
 run app
